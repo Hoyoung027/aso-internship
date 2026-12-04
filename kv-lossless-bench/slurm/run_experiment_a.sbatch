@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 #SBATCH --job-name=kv-exp-a
 #SBATCH --partition=suma_rtx4090
+#SBATCH --exclude=cs-gpu-01
 #SBATCH --qos=base_qos
 #SBATCH --nodes=1
 #SBATCH --ntasks=1

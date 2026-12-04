@@ -5,3 +5,4 @@ numpy==2.3.5
 safetensors
 matplotlib>=3.8
 datasets
+ninja

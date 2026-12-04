@@ -2,7 +2,7 @@
 
 ZipServ의 **TCA-TBE(Tensor-Core-Aware Triple Bitmap Encoding)**를 BF16 KV-cache에 적용할 수 있는지, 압축·압축 해제 비용과 GPU 자원 경합이 prefill/decode에 어떤 영향을 주는지 검증하는 실험 프로젝트입니다.
 
-이 문서는 전체 실험 계획을 정리합니다. 실행 방법과 현재 구현 범위는 [실험 A 실행 가이드](docs/experiment-a.md)를 참고하세요.
+이 문서는 전체 실험 계획을 정리합니다. 실행 방법과 현재 구현 범위는 [실험 A 실행 가이드](docs/experiment-a.md)와 [실험 B 계획](docs/experiment-b.md)를 참고하세요.
 
 ## 1. 연구 질문과 실험 범위
 
@@ -134,7 +134,7 @@ p7 = max over s in [0, 249] of P(s <= exponent <= s+6)
 
 실험 A의 독립 타일 헤더·raw fallback은 저장량 분석용 가정이며 기존 ZipServ 포맷의 구성 요소가 아닙니다. B에서는 실제 생성된 배열의 바이트 수를 다시 계산하고, 디코더가 사용하지 않는 작은 타일 개수 배열(`TileOffsets`)은 검증용 workspace와 저장에 필요한 배열을 구분해 보고합니다.
 
-첫 성능 측정은 **완성된 64×64 글로벌 타일 하나부터 여러 타일을 포함한 행렬까지** 호출당 처리량을 늘려 수행합니다. KV head마다 `[token, head_dim]`을 행렬로 해석하고 K/V를 구분합니다. 1토큰 신규 KV는 64행을 채우지 못하므로, 이 결과는 완성 블록 압축 비용이며 즉시 압축 비용으로 해석하지 않습니다. 부분 블록과 dimension tail은 초기 측정 범위 밖으로 명시하고 후속 저장 정책에서 다룹니다.
+현재 B 성능 측정은 실제 모델이 생성한 모든 레이어·K/V·KV head를 사용합니다. 각 layer/K/V에서 모든 head를 `[batch * kv_head * tokens, head_dim]`으로 묶어 모델 전체 64회 codec 호출을 측정합니다. B-1/B-2는 과거 전체 KV, B-3는 실제 신규 64토큰 KV만 처리합니다. 1토큰 즉시 압축과 부분 블록은 측정하지 않습니다. 자세한 조건은 [실험 B 가이드](docs/experiment-b.md)를 따릅니다.
 
 ### 구현 언어와 커널 범위
 
@@ -146,6 +146,8 @@ p7 = max over s in [0, 249] of P(s <= exponent <= s+6)
 | GPU standalone decoder | CUDA C++ | ZipServ 재사용·수정 |
 | PyTorch binding | C++ extension | 현재 CUDA stream을 사용하는 호출 경로 |
 | 통계·그래프 | Python | 결과 집계 |
+
+ZipServ 호환 CUDA encoder·standalone decoder·PyTorch binding·CPU reference·검증 경로를 구현했습니다. 실험 B는 `src/benchmark_b.py`와 `slurm/run_experiment_b.sbatch`로 통합했습니다. B-1 전체 KV 압축/prefill, B-2 과거 KV 복원/고정-context 1-token decode, B-3 신규 64토큰 KV 압축/64-step decode를 eager/eager와 graph/graph로 비교합니다. 기존 단독 encoder·prefill 비교·decode 기준선 runner는 제거했습니다. 조건·실행 명령은 [실험 B 가이드](docs/experiment-b.md), decoder API는 [standalone decoder 가이드](docs/decoder.md)에 정리합니다.
 
 기존 CUDA 코드와 포맷을 공유하고 warp ballot/popcount를 제어하기 위해 CUDA C++를 우선 사용합니다. Triton은 선택적인 프로토타입 도구이며, 초기 구현에 직접 작성한 PTX는 필요하지 않습니다.
 
