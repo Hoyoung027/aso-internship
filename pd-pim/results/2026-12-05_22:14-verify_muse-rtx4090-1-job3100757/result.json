@@ -1,0 +1,31 @@
+{
+  "job_id": "3100757",
+  "node": "node40",
+  "model": "muse-check",
+  "first_finish": "tool_calls",
+  "second_finish": "stop",
+  "tool_call_id": "chatcmpl-tool-8ca523975ce40c7a",
+  "command": "cat /testbed/.muse-run-id",
+  "exit_code": 0,
+  "stdout": "d4e7f6fd4a4dfa9fda76d210",
+  "reply": "d4e7f6fd4a4dfa9fda76d210",
+  "matches": true,
+  "first_usage": {
+    "prompt_tokens": 425,
+    "total_tokens": 519,
+    "completion_tokens": 94,
+    "prompt_tokens_details": null,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    }
+  },
+  "second_usage": {
+    "prompt_tokens": 556,
+    "total_tokens": 612,
+    "completion_tokens": 56,
+    "prompt_tokens_details": null,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    }
+  }
+}

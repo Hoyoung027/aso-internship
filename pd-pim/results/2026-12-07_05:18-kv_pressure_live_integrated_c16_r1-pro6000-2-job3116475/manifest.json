@@ -1,0 +1,30 @@
+{
+  "job": "3116475",
+  "host": "node55",
+  "partition": "asus_pro6000",
+  "mode": "integrated",
+  "gpu_ids": "0,1",
+  "concurrency": 16,
+  "repeat": 1,
+  "tensor_parallel_size": 1,
+  "hybrid_kv_policy": "auto",
+  "context_limit": 131072,
+  "workload": "live",
+  "agent_steps": 250,
+  "task_limit": null,
+  "data_directory": "/lustre/hybyun0207/pd-pim/kv-pressure",
+  "software": {
+    "torch": "2.13.0",
+    "vllm": "0.28.0",
+    "transformers": "5.26.0"
+  },
+  "sha256": {
+    "live.py": "f8c401bf39aa72abf16fbab43e55dbf14cfceaefc854461c0b4876178c908b18",
+    "pressure_scheduler.py": "84c9b3ce8e845a4c45707c1148eaf80760f5f706c29e3e95676b35c756eebf05",
+    "replay.py": "6ac7f23d1ef0b625cb48b5ee95dd167c5373c7a4b77668f5a8316e75ce150f5d",
+    "prepare.py": "e9f5fbdbf1283cd817ac37ea24628faea43b230bf5be481a22986e1fd9968440",
+    "analyze.py": "3639dbaac86c4281ff66527b545507e22983faa0435794be3bb3ac6bcf898bca",
+    "live_agent.py": "0f4694de90c0640a79937c0ba806a8c66682fbbd20e69628d5c55f5a2cb16ba8",
+    "capture.py": "7582cd80258d7916edad2825dacf0d9cfd8446c584372a59e18d61398a667e4c"
+  }
+}

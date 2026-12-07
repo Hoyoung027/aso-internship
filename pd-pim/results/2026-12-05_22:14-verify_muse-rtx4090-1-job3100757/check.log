@@ -1,0 +1,44 @@
+Results directory: /home/hybyun0207/aso-internship/pd-pim/results/2026-12-05_22:14-verify_muse-rtx4090-1-job3100757
+GPU profile: rtx4090; weight offload: --cpu-offload-gb 42; client: --timeout 1800 --max-tokens 512
+/usr/bin/singularity
+node40
+name, driver_version, memory.total [MiB]
+NVIDIA GeForce RTX 4090, 580.126.09, 24564 MiB
+vLLM 0.28.0 torch 2.13.0+cu130 wheel CUDA 13.0
+Allocated GPU: NVIDIA GeForce RTX 4090
+Starting vLLM. Server log: /home/hybyun0207/aso-internship/pd-pim/results/2026-12-05_22:14-verify_muse-rtx4090-1-job3100757/server.log
+This is mini-swe-agent version 2.4.6.
+Check the v2 migration guide at https://klieret.short.gy/mini-v2-migration
+Loading global config from '/tmp/muse-check.9ejI630g/mini/.env'
+Client limits: timeout=1800.0s max_tokens=512
+{
+  "job_id": "3100757",
+  "node": "node40",
+  "model": "muse-check",
+  "first_finish": "tool_calls",
+  "second_finish": "stop",
+  "tool_call_id": "chatcmpl-tool-8ca523975ce40c7a",
+  "command": "cat /testbed/.muse-run-id",
+  "exit_code": 0,
+  "stdout": "d4e7f6fd4a4dfa9fda76d210",
+  "reply": "d4e7f6fd4a4dfa9fda76d210",
+  "matches": true,
+  "first_usage": {
+    "prompt_tokens": 425,
+    "total_tokens": 519,
+    "completion_tokens": 94,
+    "prompt_tokens_details": null,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    }
+  },
+  "second_usage": {
+    "prompt_tokens": 556,
+    "total_tokens": 612,
+    "completion_tokens": 56,
+    "prompt_tokens_details": null,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    }
+  }
+}

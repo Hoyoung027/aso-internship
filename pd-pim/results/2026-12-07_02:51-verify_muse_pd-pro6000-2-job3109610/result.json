@@ -1,0 +1,44 @@
+{
+  "job_id": "3109610",
+  "connector": "NixlConnector",
+  "backend": "UCX",
+  "passed": true,
+  "prefill_prompt_tokens": 65,
+  "prefill_first_token_ids": [
+    290
+  ],
+  "handoff": {
+    "do_remote_prefill": true,
+    "do_remote_decode": false,
+    "remote_block_ids": [
+      [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    ],
+    "remote_engine_id": "0f0567f2-080e-4a1d-8acb-16e28690f072",
+    "remote_request_id": "cmpl-8a2575e63b3f67b0-0-a18630d0",
+    "remote_host": "127.0.0.1",
+    "remote_port": 49795,
+    "tp_size": 1,
+    "remote_num_tokens": 65,
+    "remote_blocks_expiry_time": null,
+    "transfer_mode": "pull"
+  },
+  "decode_external_tokens": 65,
+  "nixl_bytes_transferred": 4259840,
+  "decode_token_ids": [
+    290,
+    16503,
+    341,
+    2491,
+    1492,
+    4183,
+    9144,
+    26
+  ],
+  "decode_text": " the repository and run its unit tests."
+}

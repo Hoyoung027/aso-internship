@@ -1,0 +1,48 @@
+Results directory: /home/hybyun0207/aso-internship/pd-pim/results/2026-12-06_07:11-verify_muse-pro6000-1-job3097855
+/usr/bin/singularity
+node58
+name, driver_version, memory.total [MiB]
+NVIDIA RTX PRO 6000 Blackwell Server Edition, 580.126.09, 97887 MiB
+vLLM 0.28.0 torch 2.13.0+cu130 wheel CUDA 13.0
+Allocated GPU: NVIDIA RTX PRO 6000 Blackwell Server Edition
+Starting vLLM. Server log: /home/hybyun0207/aso-internship/pd-pim/results/2026-12-06_07:11-verify_muse-pro6000-1-job3097855/server.log
+(APIServer pid=1474639)     await run_server_worker(listen_address, sock, args, **uvicorn_kwargs)
+(APIServer pid=1474639)   File "/home/hybyun0207/miniconda3/envs/vllm028/lib/python3.11/site-packages/vllm/entrypoints/openai/api_server.py", line 753, in run_server_worker
+(APIServer pid=1474639)     async with build_async_engine_client(
+(APIServer pid=1474639)   File "/home/hybyun0207/miniconda3/envs/vllm028/lib/python3.11/contextlib.py", line 210, in __aenter__
+(APIServer pid=1474639)     return await anext(self.gen)
+(APIServer pid=1474639)            ^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=1474639)   File "/home/hybyun0207/miniconda3/envs/vllm028/lib/python3.11/site-packages/vllm/entrypoints/openai/api_server.py", line 127, in build_async_engine_client
+(APIServer pid=1474639)     async with build_async_engine_client_from_engine_args(
+(APIServer pid=1474639)   File "/home/hybyun0207/miniconda3/envs/vllm028/lib/python3.11/contextlib.py", line 210, in __aenter__
+(APIServer pid=1474639)     return await anext(self.gen)
+(APIServer pid=1474639)            ^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=1474639)   File "/home/hybyun0207/miniconda3/envs/vllm028/lib/python3.11/site-packages/vllm/entrypoints/openai/api_server.py", line 163, in build_async_engine_client_from_engine_args
+(APIServer pid=1474639)     async_llm = AsyncLLM.from_vllm_config(
+(APIServer pid=1474639)                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=1474639)   File "/home/hybyun0207/miniconda3/envs/vllm028/lib/python3.11/site-packages/vllm/v1/engine/async_llm.py", line 220, in from_vllm_config
+(APIServer pid=1474639)     return cls(
+(APIServer pid=1474639)            ^^^^
+(APIServer pid=1474639)   File "/home/hybyun0207/miniconda3/envs/vllm028/lib/python3.11/site-packages/vllm/v1/engine/async_llm.py", line 149, in __init__
+(APIServer pid=1474639)     self.engine_core = EngineCoreClient.make_async_mp_client(
+(APIServer pid=1474639)                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=1474639)   File "/home/hybyun0207/miniconda3/envs/vllm028/lib/python3.11/site-packages/vllm/tracing/otel.py", line 178, in sync_wrapper
+(APIServer pid=1474639)     return func(*args, **kwargs)
+(APIServer pid=1474639)            ^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=1474639)   File "/home/hybyun0207/miniconda3/envs/vllm028/lib/python3.11/site-packages/vllm/v1/engine/core_client.py", line 139, in make_async_mp_client
+(APIServer pid=1474639)     return AsyncMPClient(*client_args)
+(APIServer pid=1474639)            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=1474639)   File "/home/hybyun0207/miniconda3/envs/vllm028/lib/python3.11/site-packages/vllm/tracing/otel.py", line 178, in sync_wrapper
+(APIServer pid=1474639)     return func(*args, **kwargs)
+(APIServer pid=1474639)            ^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=1474639)   File "/home/hybyun0207/miniconda3/envs/vllm028/lib/python3.11/site-packages/vllm/v1/engine/core_client.py", line 990, in __init__
+(APIServer pid=1474639)     super().__init__(
+(APIServer pid=1474639)   File "/home/hybyun0207/miniconda3/envs/vllm028/lib/python3.11/site-packages/vllm/v1/engine/core_client.py", line 609, in __init__
+(APIServer pid=1474639)     with launch_core_engines(
+(APIServer pid=1474639)   File "/home/hybyun0207/miniconda3/envs/vllm028/lib/python3.11/contextlib.py", line 144, in __exit__
+(APIServer pid=1474639)     next(self.gen)
+(APIServer pid=1474639)   File "/home/hybyun0207/miniconda3/envs/vllm028/lib/python3.11/site-packages/vllm/v1/engine/utils.py", line 1206, in launch_core_engines
+(APIServer pid=1474639)     wait_for_engine_startup(
+(APIServer pid=1474639)   File "/home/hybyun0207/miniconda3/envs/vllm028/lib/python3.11/site-packages/vllm/v1/engine/utils.py", line 1286, in wait_for_engine_startup
+(APIServer pid=1474639)     raise RuntimeError(
+(APIServer pid=1474639) RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}

@@ -1,0 +1,14 @@
+CUDA Toolkit: /home/hybyun0207/miniconda3/envs/cuda-toolkit-130
+nvcc: NVIDIA (R) Cuda compiler driver
+Copyright (c) 2005-2025 NVIDIA Corporation
+Built on Wed_Aug_20_01:58:59_PM_PDT_2025
+Cuda compilation tools, release 13.0, V13.0.88
+Build cuda_13.0.r13.0/compiler.36424714_0
+node56
+index, uuid, name, memory.total [MiB], driver_version
+0, GPU-6f4bd035-18e1-cb7c-91c7-2b542795fc0d, NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB, 580.126.09
+1, GPU-9d2d132f-3058-e99c-6467-d9211a1039ad, NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB, 580.126.09
+mode=integrated concurrency=32 context=131072 steps=250 task_limit=all data=/lustre/hybyun0207/pd-pim/kv-pressure
+This is mini-swe-agent version 2.4.6.
+Check the v2 migration guide at https://klieret.short.gy/mini-v2-migration
+Loading global config from '/tmp/muse-pressure.vtoE0ABo/mini/.env'

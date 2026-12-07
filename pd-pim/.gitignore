@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# 실행별 원시 측정 기록
+results/**/kvp-s*.jsonl
+results/**/*-engine.jsonl
+results/**/metrics.jsonl
+results/**/pressure.json
+*.log
+!results/*/check.log
+
+# 편집기·로컬 설정
+.vscode/
+.claude/settings.local.json

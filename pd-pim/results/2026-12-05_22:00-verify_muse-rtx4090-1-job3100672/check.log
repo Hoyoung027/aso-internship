@@ -1,0 +1,79 @@
+Results directory: /home/hybyun0207/aso-internship/pd-pim/results/2026-12-05_22:00-verify_muse-rtx4090-1-job3100672
+/usr/bin/singularity
+node40
+name, driver_version, memory.total [MiB]
+NVIDIA GeForce RTX 4090, 580.126.09, 24564 MiB
+vLLM 0.28.0 torch 2.13.0+cu130 wheel CUDA 13.0
+Allocated GPU: NVIDIA GeForce RTX 4090
+Starting vLLM. Server log: /home/hybyun0207/aso-internship/pd-pim/results/2026-12-05_22:00-verify_muse-rtx4090-1-job3100672/server.log
+This is mini-swe-agent version 2.4.6.
+Check the v2 migration guide at https://klieret.short.gy/mini-v2-migration
+Loading global config from '/tmp/muse-check.ljvHLIlm/mini/.env'
+Traceback (most recent call last):
+  File "/lustre/hybyun0207/pd-pim/envs/runner/lib/python3.11/site-packages/urllib3/connectionpool.py", line 540, in _make_request
+    response = conn.getresponse()
+               ^^^^^^^^^^^^^^^^^^
+  File "/lustre/hybyun0207/pd-pim/envs/runner/lib/python3.11/site-packages/urllib3/connection.py", line 638, in getresponse
+    httplib_response = super().getresponse()
+                       ^^^^^^^^^^^^^^^^^^^^^
+  File "/lustre/hybyun0207/vllm023-moe/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/http/client.py", line 1415, in getresponse
+    response.begin()
+  File "/lustre/hybyun0207/vllm023-moe/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/http/client.py", line 330, in begin
+    version, status, reason = self._read_status()
+                              ^^^^^^^^^^^^^^^^^^^
+  File "/lustre/hybyun0207/vllm023-moe/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/http/client.py", line 291, in _read_status
+    line = str(self.fp.readline(_MAXLINE + 1), "iso-8859-1")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/lustre/hybyun0207/vllm023-moe/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/socket.py", line 718, in readinto
+    return self._sock.recv_into(b)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+TimeoutError: timed out
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/lustre/hybyun0207/pd-pim/envs/runner/lib/python3.11/site-packages/requests/adapters.py", line 696, in send
+    resp = conn.urlopen(
+           ^^^^^^^^^^^^^
+  File "/lustre/hybyun0207/pd-pim/envs/runner/lib/python3.11/site-packages/urllib3/connectionpool.py", line 847, in urlopen
+    retries = retries.increment(
+              ^^^^^^^^^^^^^^^^^^
+  File "/lustre/hybyun0207/pd-pim/envs/runner/lib/python3.11/site-packages/urllib3/util/retry.py", line 510, in increment
+    raise reraise(type(error), error, _stacktrace)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/lustre/hybyun0207/pd-pim/envs/runner/lib/python3.11/site-packages/urllib3/util/util.py", line 39, in reraise
+    raise value
+  File "/lustre/hybyun0207/pd-pim/envs/runner/lib/python3.11/site-packages/urllib3/connectionpool.py", line 793, in urlopen
+    response = self._make_request(
+               ^^^^^^^^^^^^^^^^^^^
+  File "/lustre/hybyun0207/pd-pim/envs/runner/lib/python3.11/site-packages/urllib3/connectionpool.py", line 542, in _make_request
+    self._raise_timeout(err=e, url=url, timeout_value=read_timeout)
+  File "/lustre/hybyun0207/pd-pim/envs/runner/lib/python3.11/site-packages/urllib3/connectionpool.py", line 373, in _raise_timeout
+    raise ReadTimeoutError(
+urllib3.exceptions.ReadTimeoutError: HTTPConnectionPool(host='127.0.0.1', port=51205): Read timed out. (read timeout=180)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/hybyun0207/aso-internship/pd-pim/scripts/verify_muse.py", line 109, in <module>
+    main()
+  File "/home/hybyun0207/aso-internship/pd-pim/scripts/verify_muse.py", line 103, in main
+    verify(env, http, args.base_url.rstrip("/") + "/chat/completions", args.result)
+  File "/home/hybyun0207/aso-internship/pd-pim/scripts/verify_muse.py", line 49, in verify
+    first = chat(http, endpoint, messages)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hybyun0207/aso-internship/pd-pim/scripts/verify_muse.py", line 33, in chat
+    response = http.post(endpoint, json=body, timeout=180)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/lustre/hybyun0207/pd-pim/envs/runner/lib/python3.11/site-packages/requests/sessions.py", line 712, in post
+    return self.request("POST", url, data=data, json=json, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/lustre/hybyun0207/pd-pim/envs/runner/lib/python3.11/site-packages/requests/sessions.py", line 651, in request
+    resp = self.send(prep, **send_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/lustre/hybyun0207/pd-pim/envs/runner/lib/python3.11/site-packages/requests/sessions.py", line 784, in send
+    r = adapter.send(request, **kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/lustre/hybyun0207/pd-pim/envs/runner/lib/python3.11/site-packages/requests/adapters.py", line 742, in send
+    raise ReadTimeout(e, request=request)
+requests.exceptions.ReadTimeout: HTTPConnectionPool(host='127.0.0.1', port=51205): Read timed out. (read timeout=180)

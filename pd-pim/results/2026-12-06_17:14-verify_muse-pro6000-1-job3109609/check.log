@@ -1,0 +1,50 @@
+Results directory: /home/hybyun0207/aso-internship/pd-pim/results/2026-12-06_17:14-verify_muse-pro6000-1-job3109609
+GPU profile: pro6000; weight offload: disabled; client: --timeout 180 --max-tokens 1024
+CUDA Toolkit: /home/hybyun0207/miniconda3/envs/cuda-toolkit-130
+nvcc: NVIDIA (R) Cuda compiler driver
+Copyright (c) 2005-2025 NVIDIA Corporation
+Built on Wed_Aug_20_01:58:59_PM_PDT_2025
+Cuda compilation tools, release 13.0, V13.0.88
+Build cuda_13.0.r13.0/compiler.36424714_0
+/usr/bin/singularity
+node56
+name, driver_version, memory.total [MiB]
+NVIDIA RTX PRO 6000 Blackwell Server Edition, 580.126.09, 97887 MiB
+vLLM 0.28.0 torch 2.13.0+cu130 wheel CUDA 13.0
+Allocated GPU: NVIDIA RTX PRO 6000 Blackwell Server Edition
+Starting vLLM. Server log: /home/hybyun0207/aso-internship/pd-pim/results/2026-12-06_17:14-verify_muse-pro6000-1-job3109609/server.log
+This is mini-swe-agent version 2.4.6.
+Check the v2 migration guide at https://klieret.short.gy/mini-v2-migration
+Loading global config from '/tmp/muse-check.dRBa9eeP/mini/.env'
+Client limits: timeout=180.0s max_tokens=1024
+{
+  "job_id": "3109609",
+  "node": "node56",
+  "model": "muse-check",
+  "first_finish": "tool_calls",
+  "second_finish": "stop",
+  "tool_call_id": "chatcmpl-tool-94b02ffed3b3cc87",
+  "command": "cat /testbed/.muse-run-id",
+  "exit_code": 0,
+  "stdout": "8d5a4ccb07ca2edd89ea5a13",
+  "reply": "8d5a4ccb07ca2edd89ea5a13",
+  "matches": true,
+  "first_usage": {
+    "prompt_tokens": 425,
+    "total_tokens": 519,
+    "completion_tokens": 94,
+    "prompt_tokens_details": null,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    }
+  },
+  "second_usage": {
+    "prompt_tokens": 554,
+    "total_tokens": 607,
+    "completion_tokens": 53,
+    "prompt_tokens_details": null,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    }
+  }
+}

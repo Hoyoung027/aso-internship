@@ -1,0 +1,32 @@
+{
+  "job_id": "3100569",
+  "connector": "NixlConnector",
+  "backend": "UCX",
+  "passed": false,
+  "prefill_prompt_tokens": 65,
+  "prefill_first_token_ids": [
+    290
+  ],
+  "handoff": {
+    "do_remote_prefill": true,
+    "do_remote_decode": false,
+    "remote_block_ids": [
+      [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    ],
+    "remote_engine_id": "699de9ca-5df5-43d3-8b9d-33ab35a4c6c4",
+    "remote_request_id": "cmpl-ad9238f1b6bf701c-0-859d4b88",
+    "remote_host": "127.0.0.1",
+    "remote_port": 43257,
+    "tp_size": 1,
+    "remote_num_tokens": 65,
+    "remote_blocks_expiry_time": null,
+    "transfer_mode": "pull"
+  },
+  "error": "HTTPConnectionPool(host='127.0.0.1', port=57463): Read timed out. (read timeout=180)"
+}

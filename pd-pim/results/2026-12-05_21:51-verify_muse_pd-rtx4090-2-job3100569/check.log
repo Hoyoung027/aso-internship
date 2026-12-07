@@ -1,0 +1,108 @@
+GPU profile: rtx4090; weight offload: --cpu-offload-gb 42
+node31
+index, uuid, name, memory.total [MiB]
+0, GPU-b07aea09-a037-b2bf-0520-897e9a3d2f42, NVIDIA GeForce RTX 4090, 24564 MiB
+1, GPU-5e05c744-ac82-ac89-4830-885eba84bd53, NVIDIA GeForce RTX 4090, 24564 MiB
+NIXL 1.3.2
+prefill: GPU=0 port=50935 NIXL side channel=43257
+decode: GPU=1 port=57463 NIXL side channel=53293
+{
+  "job_id": "3100569",
+  "connector": "NixlConnector",
+  "backend": "UCX",
+  "passed": false,
+  "prefill_prompt_tokens": 65,
+  "prefill_first_token_ids": [
+    290
+  ],
+  "handoff": {
+    "do_remote_prefill": true,
+    "do_remote_decode": false,
+    "remote_block_ids": [
+      [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    ],
+    "remote_engine_id": "699de9ca-5df5-43d3-8b9d-33ab35a4c6c4",
+    "remote_request_id": "cmpl-ad9238f1b6bf701c-0-859d4b88",
+    "remote_host": "127.0.0.1",
+    "remote_port": 43257,
+    "tp_size": 1,
+    "remote_num_tokens": 65,
+    "remote_blocks_expiry_time": null,
+    "transfer_mode": "pull"
+  },
+  "error": "HTTPConnectionPool(host='127.0.0.1', port=57463): Read timed out. (read timeout=180)"
+}
+Traceback (most recent call last):
+  File "/home/hybyun0207/miniconda3/envs/vllm028/lib/python3.11/site-packages/urllib3/connectionpool.py", line 540, in _make_request
+    response = conn.getresponse()
+               ^^^^^^^^^^^^^^^^^^
+  File "/home/hybyun0207/miniconda3/envs/vllm028/lib/python3.11/site-packages/urllib3/connection.py", line 638, in getresponse
+    httplib_response = super().getresponse()
+                       ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hybyun0207/miniconda3/envs/vllm028/lib/python3.11/http/client.py", line 1443, in getresponse
+    response.begin()
+  File "/home/hybyun0207/miniconda3/envs/vllm028/lib/python3.11/http/client.py", line 337, in begin
+    version, status, reason = self._read_status()
+                              ^^^^^^^^^^^^^^^^^^^
+  File "/home/hybyun0207/miniconda3/envs/vllm028/lib/python3.11/http/client.py", line 298, in _read_status
+    line = str(self.fp.readline(_MAXLINE + 1), "iso-8859-1")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hybyun0207/miniconda3/envs/vllm028/lib/python3.11/socket.py", line 718, in readinto
+    return self._sock.recv_into(b)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+TimeoutError: timed out
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/hybyun0207/miniconda3/envs/vllm028/lib/python3.11/site-packages/requests/adapters.py", line 696, in send
+    resp = conn.urlopen(
+           ^^^^^^^^^^^^^
+  File "/home/hybyun0207/miniconda3/envs/vllm028/lib/python3.11/site-packages/urllib3/connectionpool.py", line 847, in urlopen
+    retries = retries.increment(
+              ^^^^^^^^^^^^^^^^^^
+  File "/home/hybyun0207/miniconda3/envs/vllm028/lib/python3.11/site-packages/urllib3/util/retry.py", line 510, in increment
+    raise reraise(type(error), error, _stacktrace)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hybyun0207/miniconda3/envs/vllm028/lib/python3.11/site-packages/urllib3/util/util.py", line 39, in reraise
+    raise value
+  File "/home/hybyun0207/miniconda3/envs/vllm028/lib/python3.11/site-packages/urllib3/connectionpool.py", line 793, in urlopen
+    response = self._make_request(
+               ^^^^^^^^^^^^^^^^^^^
+  File "/home/hybyun0207/miniconda3/envs/vllm028/lib/python3.11/site-packages/urllib3/connectionpool.py", line 542, in _make_request
+    self._raise_timeout(err=e, url=url, timeout_value=read_timeout)
+  File "/home/hybyun0207/miniconda3/envs/vllm028/lib/python3.11/site-packages/urllib3/connectionpool.py", line 373, in _raise_timeout
+    raise ReadTimeoutError(
+urllib3.exceptions.ReadTimeoutError: HTTPConnectionPool(host='127.0.0.1', port=57463): Read timed out. (read timeout=180)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/hybyun0207/aso-internship/pd-pim/scripts/verify_muse_pd.py", line 93, in <module>
+    main()
+  File "/home/hybyun0207/aso-internship/pd-pim/scripts/verify_muse_pd.py", line 81, in main
+    verify(http, args, report)
+  File "/home/hybyun0207/aso-internship/pd-pim/scripts/verify_muse_pd.py", line 53, in verify
+    d = post(http, args.decode_port, "v1/completions", dict(
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hybyun0207/aso-internship/pd-pim/scripts/verify_muse_pd.py", line 13, in post
+    response = http.post(f"http://127.0.0.1:{port}/{route}", json=body, timeout=180)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hybyun0207/miniconda3/envs/vllm028/lib/python3.11/site-packages/requests/sessions.py", line 712, in post
+    return self.request("POST", url, data=data, json=json, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hybyun0207/miniconda3/envs/vllm028/lib/python3.11/site-packages/requests/sessions.py", line 651, in request
+    resp = self.send(prep, **send_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hybyun0207/miniconda3/envs/vllm028/lib/python3.11/site-packages/requests/sessions.py", line 784, in send
+    r = adapter.send(request, **kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hybyun0207/miniconda3/envs/vllm028/lib/python3.11/site-packages/requests/adapters.py", line 742, in send
+    raise ReadTimeout(e, request=request)
+requests.exceptions.ReadTimeout: HTTPConnectionPool(host='127.0.0.1', port=57463): Read timed out. (read timeout=180)
