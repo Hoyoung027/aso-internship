@@ -136,11 +136,19 @@ def main():
     if args.prefill_port:
         ports["prefill"] = args.prefill_port
 
+    sample_failures = Counter()
+
     def sample():
+        # A slow or failed /metrics scrape under heavy load skips that sample instead of ending sampling.
         with http_client() as client, (args.result / "metrics.jsonl").open("x", buffering=1) as log:
             while True:
                 for name, port in ports.items():
-                    values = metrics(client, port)
+                    try:
+                        values = metrics(client, port)
+                    except Exception as exc:
+                        sample_failures[name] += 1
+                        report["metrics_last_error"] = repr(exc)[:300]
+                        continue
                     log.write(json.dumps(dict(ns=time.time_ns(), engine=name, values=values))+"\n")
                 if stop.wait(1):
                     break
@@ -192,6 +200,7 @@ def main():
     if offsets:
         delays = args.start_delays
         report.update(cap_delayed_sessions=sum(d > 1 for d in delays), max_start_delay_s=max(delays, default=0))
+    report["metrics_sample_failures"] = dict(sample_failures)
     report.update(elapsed_s=time.monotonic()-start, calls=len(times), exit_statuses=dict(exits),
                   ttft_p50_s=times[math.ceil(.50*len(times))-1] if times else None,
                   ttft_p95_s=times[math.ceil(.95*len(times))-1] if times else None)

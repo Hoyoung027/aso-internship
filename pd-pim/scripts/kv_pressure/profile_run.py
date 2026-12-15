@@ -1,4 +1,10 @@
-"""Profile one kv_pressure live run directory -> JSON on stdout."""
+"""Profile one kv_pressure live run directory -> JSON on stdout.
+
+Session-level statistics and the time-averaged counts use only sessions that ended with a
+`complete` event. Sessions that crashed (`error` event or no terminal event) are left out so
+that their unfinished calls do not stay counted as "generating" after the session is gone;
+they are listed in `excluded_sessions`. Engine-side counters still include their requests.
+"""
 import collections
 import glob
 import json
@@ -34,7 +40,15 @@ ctx_tl = []  # (ns, session, context_tokens) for live-session context sum
 starts, ends = [], []
 BYTES_MUSE_FULL = 13 * 2 * 128 * 2 * 2       # 13 full layers, 2 KV heads, K+V, bf16
 BYTES_MUSE_SW = 39 * 2 * 128 * 2 * 2          # per token up to 2048 window
+excluded = []
 for f in sorted(glob.glob(d + "/kvp-s*.jsonl")):
+    with open(f, "rb") as fh:
+        fh.seek(0, 2)
+        fh.seek(max(0, fh.tell() - 4096))
+        tail = fh.read().decode("utf-8", "replace")
+    if '"event": "complete"' not in tail:
+        excluded.append(f.rsplit("/", 1)[-1].removesuffix(".jsonl"))
+        continue
     ps = []
     req = {}
     w = {}
@@ -83,6 +97,7 @@ for f in sorted(glob.glob(d + "/kvp-s*.jsonl")):
         starts.append(st)
         ends.append(en)
 
+out["excluded_sessions"] = excluded
 out.update(prompt_tokens=dist(prompt), session_max_prompt=dist(sess_max), append_tokens=dist(append),
            output_tokens=dist(outtok), tool_idle_s=dist(idle), steps=dist(steps), session_minutes=dist(dur),
            call_latency_s=dist(latency), wall_min=(max(ends) - min(starts)) / 60e9)

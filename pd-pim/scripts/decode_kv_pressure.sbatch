@@ -26,6 +26,9 @@ rates=${ARRIVAL_RATES:-}
 read -ra levels <<< "${rates:-${CONCURRENCIES:-32 16 8 4 2 1}}"
 # KV_CACHE_GIB=16 caps each engine's KV cache (vLLM --kv-cache-memory-bytes); default uses all free memory.
 kv_gib=${KV_CACHE_GIB:-}
+# CPU_OFFLOAD_GIB=64 gives each engine a CPU KV tier of that size (vLLM OffloadingConnector, native backend).
+# PD wraps it with NixlConnector in a MultiConnector; --kv-offloading-size would replace NixlConnector instead.
+offload_gib=${CPU_OFFLOAD_GIB:-}
 # HYBRID_KV=off stores full-context KV in all 52 layers (as a model without sliding-window layers would).
 hybrid=${HYBRID_KV:-auto}
 [[ $hybrid == auto || $hybrid == off ]] || { echo "HYBRID_KV must be auto or off" >&2; exit 2; }
@@ -52,6 +55,7 @@ if (( index % 2 )); then mode=pd; else mode=integrated; fi
 tag=${limit:+_n$limit}
 if [[ $hybrid == off ]]; then tag+=_nohma; fi
 if [[ -n $kv_gib ]]; then tag+=_kv${kv_gib}g; fi
+if [[ -n $offload_gib ]]; then tag+=_cpu${offload_gib}g; fi
 run="$project/results/$(TZ=Asia/Seoul date '+%F_%H:%M')-kv_pressure_live_${mode}_${label}_r${repeat}${tag}-pro6000-${SLURM_GPUS_ON_NODE:-2}-job$SLURM_JOB_ID"
 if (( ${SLURM_RESTART_COUNT:-0} > 0 )); then run+="-retry$SLURM_RESTART_COUNT"; fi
 mkdir -- "$run"
@@ -62,8 +66,8 @@ IFS=, read -ra gpus <<< "${CUDA_VISIBLE_DEVICES:?Missing Slurm GPU allocation}"
 [[ ${#gpus[@]} == 2 && ${gpus[0]} != "${gpus[1]}" ]] || exit 1
 hostname
 nvidia-smi --query-gpu=index,uuid,name,memory.total,driver_version --format=csv
-echo "mode=$mode concurrency=$concurrency context=$context steps=$steps task_limit=${limit:-all} hybrid_kv=$hybrid arrival_rate=${rate:-closed} kv_cache_gib=${kv_gib:-auto} max_num_seqs=$max_seqs cpus=${SLURM_CPUS_PER_TASK:-?} data=$experiment"
-python - "$run/manifest.json" "$mode" "$concurrency" "$context" "$steps" "$experiment" "$code" "$repeat" "$limit" "$hybrid" "$max_seqs" "$rate" "$kv_gib" <<'PYMETA'
+echo "mode=$mode concurrency=$concurrency context=$context steps=$steps task_limit=${limit:-all} hybrid_kv=$hybrid arrival_rate=${rate:-closed} kv_cache_gib=${kv_gib:-auto} cpu_offload_gib=${offload_gib:-off} max_num_seqs=$max_seqs cpus=${SLURM_CPUS_PER_TASK:-?} data=$experiment"
+python - "$run/manifest.json" "$mode" "$concurrency" "$context" "$steps" "$experiment" "$code" "$repeat" "$limit" "$hybrid" "$max_seqs" "$rate" "$kv_gib" "$offload_gib" <<'PYMETA'
 import hashlib
 import json
 import os
@@ -72,12 +76,13 @@ import sys
 from importlib.metadata import version
 from pathlib import Path
 
-out, mode, concurrency, context, steps, data, code, repeat, limit, hybrid, max_seqs, rate, kv_gib = sys.argv[1:]
+out, mode, concurrency, context, steps, data, code, repeat, limit, hybrid, max_seqs, rate, kv_gib, offload_gib = sys.argv[1:]
 manifest = dict(job=os.environ["SLURM_JOB_ID"], host=socket.gethostname(), partition=os.environ.get("SLURM_JOB_PARTITION"), mode=mode,
                 gpu_ids=os.environ["CUDA_VISIBLE_DEVICES"], concurrency=int(concurrency),
                 repeat=int(repeat), tensor_parallel_size=1, hybrid_kv_policy="disabled" if hybrid == "off" else "auto", max_num_seqs=int(max_seqs),
                 arrival="poisson" if rate else "closed", arrival_rate_per_min=float(rate) if rate else None,
                 kv_cache_gib=float(kv_gib) if kv_gib else None,
+                cpu_offload_gib=float(offload_gib) if offload_gib else None,
                 cpus=os.environ.get("SLURM_CPUS_PER_TASK"), memory_mb=os.environ.get("SLURM_MEM_PER_NODE"), context_limit=int(context), workload="live", agent_steps=int(steps), task_limit=int(limit) if limit else None, data_directory=data,
                 software={p: version(p) for p in ("torch", "vllm", "transformers")},
                 sha256={p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in Path(code).glob("*.py")})
@@ -114,10 +119,20 @@ start_server() {
                  --scheduler-cls pressure_scheduler.PressureScheduler --no-async-scheduling)
     if [[ $hybrid == off ]]; then flags+=(--disable-hybrid-kv-cache-manager); fi
     if [[ -n $kv_gib ]]; then flags+=(--kv-cache-memory-bytes "$(python -c "print(int(float('$kv_gib') * 2**30))")"); fi
+    local offload="" nixl=""
+    if [[ -n $offload_gib ]]; then
+        offload="{\"kv_connector\":\"OffloadingConnector\",\"kv_role\":\"kv_both\",\"kv_connector_extra_config\":{\"cpu_bytes_to_use\":$(python -c "print(int(float('$offload_gib') * 2**30))")}}"
+    fi
     if [[ $mode == pd ]]; then
         local kv_role=kv_consumer
         if [[ $role == prefill ]]; then kv_role=kv_producer; fi
-        flags+=(--kv-transfer-config "{\"kv_connector\":\"NixlConnector\",\"kv_role\":\"$kv_role\",\"kv_buffer_device\":\"cuda\",\"kv_load_failure_policy\":\"fail\",\"kv_connector_extra_config\":{\"backends\":[\"UCX\"]}}")
+        nixl="{\"kv_connector\":\"NixlConnector\",\"kv_role\":\"$kv_role\",\"kv_buffer_device\":\"cuda\",\"kv_load_failure_policy\":\"fail\",\"kv_connector_extra_config\":{\"backends\":[\"UCX\"]}}"
+    fi
+    # MultiConnector loads from the first child that reports a hit, so NIXL stays first on D.
+    if [[ -n $nixl && -n $offload ]]; then
+        flags+=(--kv-transfer-config "{\"kv_connector\":\"MultiConnector\",\"kv_role\":\"kv_both\",\"kv_connector_extra_config\":{\"connectors\":[$nixl,$offload]}}")
+    elif [[ -n $nixl || -n $offload ]]; then
+        flags+=(--kv-transfer-config "$nixl$offload")
     fi
     CUDA_VISIBLE_DEVICES="$gpu" PRESSURE_ENGINE_EVENTS="$run/$role-engine.jsonl" VLLM_NIXL_SIDE_CHANNEL_PORT="$sideport" \
         vllm serve "$model" --served-model-name muse-pressure --host 127.0.0.1 --port "$endpoint" \

@@ -1,6 +1,6 @@
 # SWE-bench 코딩 에이전트에서 decode GPU의 KV 메모리 압박 측정
 
-**배경.** PD-PIM 아이디어는 “P/D 분리 서빙에서 도구를 기다리는 에이전트 세션의 KV가 decode GPU(D)의 HBM을 차지해 다른 요청을 밀어낸다”는 전제에서 출발한다. 이 저장소는 그 전제가 실제 에이전트 워크로드에서 성립하는지 먼저 측정한다.
+**배경.** PD-PIM 아이디어는 “P/D 분리 서빙에서 도구를 기다리는 에이전트 세션의 KV가 decode GPU(D)의 VRAM을 차지해 다른 요청을 밀어낸다”는 전제에서 출발한다. 이 저장소는 그 전제가 실제 에이전트 워크로드에서 성립하는지 먼저 측정한다.
 
 **목표 1.** 도구를 기다리는 세션의 KV가 D에 얼마나 오래 남는지, 그중 다른 요청이 즉시 재할당할 수 있는 양은 얼마인지 측정한다.
 
@@ -12,15 +12,15 @@
 |---|---|---|
 | 사전 검증 1. [Muse 도구 호출 왕복](docs/verify_muse.md) | Muse가 요청한 명령을 과제 컨테이너에서 실행하고, 그 출력을 다음 모델 호출 입력으로 쓸 수 있는가? | 완료 |
 | 사전 검증 2. [1P1D NIXL KV 전송](docs/verify_muse_pd.md) | D가 P의 KV를 전송받아 재사용하고 토큰을 생성하는가? | 완료 |
-| 실험 1. [고정 동시성(closed-loop) 부하](docs/decode_kv_pressure.md) | 동시 세션 수를 고정하고 늘릴 때 KV 압박이 나타나는가? | c8~c64 완료 → [결과 리포트](docs/report_closed_loop_c8_c64.md), c128 진행 중 |
-| 실험 2. [Poisson 도착 + KV 8 GiB 제한](#실험-2-poisson-도착--kv-8-gib-제한) | 세션이 무작위로 도착하고 KV 공간이 작을 때 압박이 나타나는가? | 진행 중 |
+| 실험 1. [고정 동시성(closed-loop) 부하](docs/decode_kv_pressure.md) | 동시 세션 수를 고정하고 늘릴 때 KV 압박이 나타나는가? | c8~c128 완료 → [결과 리포트](docs/report_closed_loop.md) |
+| 실험 2. [Poisson 도착 + KV 8 GiB 제한](#실험-2-poisson-도착--kv-8-gib-제한) | 세션이 무작위로 도착하고 KV 공간이 작을 때 압박이 나타나는가? | 10개 중 9개 완료(PD λ=3.6 실패) → [결과 리포트](docs/report_poisson_kv8g.md) |
 
 ## 공통 구성
 
 | 항목 | 설정 |
 |---|---|
 | 모델 | [Muse-Glimmer-30B](https://huggingface.co/meta-models/Muse-Glimmer-30B) BF16. 52층 중 13층만 전체 attention이고 39층은 sliding window(2048)다. KV head 2개, head_dim 128. vLLM의 hybrid KV 관리(HMA)를 켜면 KV는 토큰당 약 13 KB(전체 attention 층) + 세션당 최대 약 80 MB(sliding 층)다. Llama-3.1-8B(토큰당 128 KB)의 약 1/10이다. |
-| GPU·서빙 | 두 구성 모두 RTX PRO 6000(96 GB) 2장, 각 TP=1. **통합**: GPU마다 독립 서버를 띄우고 세션을 번갈아 배정하며, 세션의 모든 턴을 같은 서버로 보낸다(sticky). **분리(PD)**: GPU 1장이 prefill, 1장이 decode를 맡고 NIXL/UCX로 KV를 전송한다. |
+| GPU·서빙 | 두 구성 모두 RTX PRO 6000(VRAM 96 GB, GDDR7) 2장, 각 TP=1. **통합**: GPU마다 독립 서버를 띄우고 세션을 번갈아 배정하며, 세션의 모든 턴을 같은 서버로 보낸다(sticky). **분리(PD)**: GPU 1장이 prefill, 1장이 decode를 맡고 NIXL/UCX로 KV를 전송한다. |
 | vLLM 0.28 | BF16, eager, 문맥 상한 131,072, 생성 한도 1,024, temperature 0, prefix cache, 블록 16토큰, HMA 자동, max-num-seqs = max(32, 동시 세션 상한), 계측 스케줄러(`pressure_scheduler.py`)와 동기 스케줄링 |
 | 워크로드 | [SWE-bench Verified](https://huggingface.co/datasets/SWE-bench/SWE-bench_Verified) 500개 중 고정 순서(django-11099 다음 SHA-256 순)의 앞 150개를 [mini-SWE-agent](https://mini-swe-agent.com/)로 실제로 푼다. Muse가 bash 명령을 생성하면 과제 전용 Apptainer 컨테이너에서 실행하고, 그 출력을 다음 호출에 붙인다. 사용자 생각 시간은 없다. |
 | 세션 종료 | 세션 하나는 과제 하나다. 최대 250 step(step = 모델 호출 1회 + 도구 실행)까지 허용한다. 문맥이 131,072를 넘으면 `ContextExceeded`로 그 세션만 종료한다. 세션 오류가 10%를 넘을 때만 조건 전체를 실패로 본다. 패치 정답률은 평가하지 않는다. |
@@ -30,17 +30,20 @@
 
 ## 실험 1. 고정 동시성(closed-loop) 부하
 
-동시 세션 수 c를 고정한다. 세션 하나가 끝나면 즉시 다음 과제를 투입해 항상 c개가 돌게 한다. 단, 마지막 과제들이 남는 종료 구간에서는 c보다 적다. c를 64·32·16·8로 바꿔 가며 통합과 PD를 각각 실행했다. c128은 진행 중이다.
+동시 세션 수 c를 고정한다. 세션 하나가 끝나면 즉시 다음 과제를 투입해 항상 c개가 돌게 한다. 단, 마지막 과제들이 남는 종료 구간에서는 c보다 적다. c를 128·64·32·16·8로 바꿔 가며 통합과 PD를 각각 실행했다.
 
-**결과 요약** — 자세한 수치는 [결과 리포트](docs/report_closed_loop_c8_c64.md)에 있다.
-- c64까지 어떤 구성에서도 KV 압박이 나타나지 않았다.
-- 유휴 KV 퇴거, 선점, KV 부족으로 인한 입장 대기가 모두 0건이다.
-- KV 최대 사용률은 통합 replica 40%, PD decode GPU 72%(c64)다. PD는 모든 세션의 decode KV가 한 GPU에 모여 사용률이 약 2배다.
+**결과 요약** — 자세한 수치는 [결과 리포트](docs/report_closed_loop.md)에 있다.
+- c128까지 decode GPU의 VRAM 용량 압박은 나타나지 않았다. 도구 대기 중 KV 퇴거, 선점, KV 부족으로 인한 입장 대기가 모두 0건이다.
+- KV 최대 사용률은 통합 replica 61%(c128), PD decode GPU 77%(c128)다. PD는 모든 세션의 decode KV가 한 GPU에 모여 사용률이 더 높다.
 - 원인은 세 가지다.
-  1. 세션 시간의 97~98%가 LLM 생성 구간이고, 도구 대기는 중앙값 0.17초로 매우 짧아 유휴 KV가 거의 생기지 않는다.
+  1. 세션 시간의 97~99%가 LLM 생성 구간이고, 도구 대기는 중앙값 0.17초로 매우 짧아 유휴 KV가 거의 생기지 않는다.
   2. 세션 문맥이 가정(약 120K)보다 짧다(세션 최대 입력 중앙값 약 28K).
   3. Muse의 KV가 토큰당 약 13 KB로 작다.
-- c64는 과제 150개와 긴 꼬리 때문에 평균 활성 세션이 약 26개였다.
+- **예외: PD c128에서는 prefill GPU의 prefix cache가 무너졌다.**
+  - 다음 턴이 prefill 대기열에서 약 5분을 기다리는 동안, 그 세션의 prefix 캐시(P에서 약 2분이면 재활용됨)가 사라졌다.
+  - 그래서 매 턴 문맥 전체를 다시 계산했다. P 캐시 hit은 약 1~2%로 떨어졌다.
+  - 재계산이 대기열을 더 늘리는 악순환이 9시간 이어졌다. TTFT 중앙값 306초, 실행 시간 11.2시간이다(통합 c128은 TTFT 0.41초, 1.8시간).
+- 과제 150개와 긴 꼬리 때문에 평균 활성 세션은 c64 약 26개, 통합 c128 38개였다.
 
 ## 실험 2. Poisson 도착 + KV 8 GiB 제한
 
